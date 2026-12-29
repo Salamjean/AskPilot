@@ -1,0 +1,17 @@
+import { motion } from 'motion/react';
+import type { Status } from '../lib/api';
+import { STATUS_LABELS } from '../lib/format';
+
+export function StatusTag({ status }: { status: Status }) {
+  return (
+    <motion.span
+      key={status}
+      className={`status status-${status}`}
+      initial={{ scale: 0.8, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+    >
+      {STATUS_LABELS[status]}
+    </motion.span>
+  );
+}

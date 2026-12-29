@@ -1,0 +1,41 @@
+{
+  "name": "askpilot-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "docx-preview": "^0.4.1",
+    "echarts": "^6.1.0",
+    "exceljs": "^4.4.0",
+    "libphonenumber-js": "^1.13.19",
+    "lucide-react": "^1.96.0",
+    "marked": "^18.4.5",
+    "motion": "^15.0.3",
+    "numfmt": "^4.2.0",
+    "pdfjs-dist": "^6.5.438",
+    "pptx-preview": "^1.0.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "sweetalert2": "^11.27.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.4.6"
+  },
+  "overrides": {
+    "unzipper": ">=0.12.5",
+    "uuid": "^11.1.1",
+    "echarts": "$echarts"
+  }
+}

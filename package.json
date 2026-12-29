@@ -1,0 +1,13 @@
+{
+  "name": "askpilot",
+  "private": true,
+  "scripts": {
+    "setup": "npm install --prefix backend && npm install --prefix frontend",
+    "db:create": "npm run db:create --prefix backend",
+    "dev": "concurrently -k -n api,web -c yellow,blue \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "test": "npm run test:e2e --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
