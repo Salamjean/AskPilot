@@ -49,5 +49,6 @@ class StorageModule {}
     OpenRouterService,
     ClaudeService,
   ],
+  exports: [DocumentsService, StorageModule, TypeOrmModule],
 })
 export class DocumentsModule {}

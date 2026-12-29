@@ -62,6 +62,12 @@ En production, un seul programme sert le site et l'API : `npm run build`, puis `
 2. Site Node.js chez l'hébergeur : dossier d'exécution `./`, construction `npm run build`, lancement `npm start`, Node.js 22 ou 24.
 3. HTTPS est obligatoire : avec `COOKIE_SECURE=true`, la connexion ne marche pas en HTTP.
 
+## Administration
+
+`npm run admin` crée un compte administrateur, ou donne ce rôle à un compte existant (son mot de passe est alors remplacé). Le site doit avoir démarré une fois. Connexion : `/admin/link`.
+
+## Mises à jour
+
 Pour mettre à jour : `git pull && npm run build`, puis redémarrer. Ne lancer qu'une seule instance. À sauvegarder : la base et `backend/uploads`.
 
 Après un changement d'entité, ajouter une migration dans `backend/src/migrations` et la déclarer dans `app.module.ts`.

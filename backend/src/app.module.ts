@@ -2,9 +2,13 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ContactModule } from './contact/contact.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { Initial1798560000000 } from './migrations/1798560000000-initial.js';
+import { Admin1798646400000 } from './migrations/1798646400000-admin.js';
+import { SettingsModule } from './settings/settings.module.js';
 
 @Module({
   imports: [
@@ -30,7 +34,7 @@ import { Initial1798560000000 } from './migrations/1798560000000-initial.js';
         autoLoadEntities: true,
         synchronize: config.get('DB_SYNCHRONIZE') === 'true',
         // Sans synchronisation automatique, les migrations manquantes s'appliquent au démarrage.
-        migrations: [Initial1798560000000],
+        migrations: [Initial1798560000000, Admin1798646400000],
         migrationsRun: config.get('DB_SYNCHRONIZE') !== 'true',
       }),
     }),
@@ -40,8 +44,11 @@ import { Initial1798560000000 } from './migrations/1798560000000-initial.js';
         { ttl: 60_000, limit: Number(config.get('MAX_REQUESTS_PER_MINUTE', 10)) },
       ],
     }),
+    SettingsModule,
     AuthModule,
     DocumentsModule,
+    ContactModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { useAuth } from './lib/auth';
 import { AuthPage } from './pages/AuthPage';
@@ -7,8 +8,20 @@ import { DocumentsPage } from './pages/DocumentsPage';
 import { NewDocumentPage } from './pages/NewDocumentPage';
 import { ProfilePage } from './pages/ProfilePage';
 
+// Chargée à part : les utilisateurs ne téléchargent pas l'administration.
+const AdminApp = lazy(() => import('./pages/admin/AdminApp'));
+
 export function App() {
   const { user, loading } = useAuth();
+  const { pathname } = useLocation();
+
+  if (/^\/admin(\/|$)/.test(pathname)) {
+    return (
+      <Suspense>
+        <AdminApp />
+      </Suspense>
+    );
+  }
   if (loading) return null;
 
   if (!user) {

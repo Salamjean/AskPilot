@@ -186,7 +186,7 @@ export class GenerationWorker implements OnApplicationBootstrap {
   }
 
   /** Une amélioration ratée ne retire pas le document déjà livré. */
-  private async fail(requestId: string, message: string): Promise<void> {
+  async fail(requestId: string, message: string): Promise<void> {
     const delivered = await this.files.existsBy({ requestId, kind: 'output' });
     if (delivered) {
       await this.messages.save(

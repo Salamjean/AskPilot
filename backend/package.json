@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "db:create": "node scripts/create-database.mjs",
+    "admin": "node scripts/create-admin.mjs",
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
-    "test:e2e": "nest build && node --test test/app.e2e.mjs test/openrouter.e2e.mjs"
+    "test:e2e": "nest build && node --test test/app.e2e.mjs test/admin.e2e.mjs test/openrouter.e2e.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

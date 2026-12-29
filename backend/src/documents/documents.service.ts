@@ -5,9 +5,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThan, Repository } from 'typeorm';
+import { SettingsService } from '../settings/settings.service.js';
+import { User } from '../users/user.entity.js';
 import type { CreateDocumentDto } from './create-document.dto.js';
 import type { SendMessageDto } from './send-message.dto.js';
 import { DocumentMessage } from './document-message.entity.js';
@@ -26,7 +27,8 @@ export class DocumentsService {
     @InjectRepository(DocumentMessage) private readonly messages: Repository<DocumentMessage>,
     private readonly storage: StorageService,
     private readonly worker: GenerationWorker,
-    private readonly config: ConfigService,
+    @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly settings: SettingsService,
   ) {}
 
   async create(
@@ -34,6 +36,7 @@ export class DocumentsService {
     dto: CreateDocumentDto,
     uploads: { template?: Express.Multer.File[]; sources?: Express.Multer.File[] },
   ): Promise<DocumentRequest> {
+    await this.settings.checkDocumentsOpen();
     await this.checkDailyLimit(userId);
 
     const saved = await this.requests.manager.transaction(async (manager) => {
@@ -86,6 +89,14 @@ export class DocumentsService {
     return this.findOne(userId, id);
   }
 
+  /** Retire de la file une demande que l'IA n'a pas encore commencée. */
+  async cancel(id: string): Promise<void> {
+    // Prise comme le ferait une tâche : l'IA ne peut plus la commencer.
+    const { affected } = await this.requests.update({ id, status: 'pending' }, { status: 'processing' });
+    if (!affected) throw new ConflictException('Seule une demande en attente peut être annulée.');
+    await this.worker.fail(id, "Demande annulée par l'administrateur.");
+  }
+
   /** Demande une amélioration : l'IA repart des fichiers actuels et de la conversation. */
   async sendMessage(
     userId: string,
@@ -97,6 +108,7 @@ export class DocumentsService {
     if (addedFormats?.some((format) => formats.includes(format))) {
       throw new ConflictException('Le document existe déjà dans ce format.');
     }
+    await this.settings.checkDocumentsOpen();
     await this.checkDailyLimit(userId);
     await this.requests.manager.transaction(async (manager) => {
       const { affected } = await manager.update(
@@ -155,12 +167,14 @@ export class DocumentsService {
 
   /** Chaque demande consomme du crédit IA : on borne ce qu'un compte peut dépenser. */
   private async checkDailyLimit(userId: string): Promise<void> {
-    const limit = Number(this.config.get('MAX_DOCUMENTS_PER_DAY', 20));
     const createdAt = MoreThan(new Date(Date.now() - DAY));
-    const [documents, improvements] = await Promise.all([
+    const [user, site, documents, improvements] = await Promise.all([
+      this.users.findOneBy({ id: userId }),
+      this.settings.get(),
       this.requests.countBy({ userId, createdAt }),
       this.messages.countBy({ role: 'user', createdAt, request: { userId } }),
     ]);
+    const limit = user?.dailyLimit ?? site.dailyLimit;
     if (documents + improvements >= limit) {
       throw new HttpException(
         `Limite de ${limit} demandes par 24 h atteinte. Réessayez plus tard.`,

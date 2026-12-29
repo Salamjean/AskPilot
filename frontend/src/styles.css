@@ -57,8 +57,7 @@ button {
 }
 
 h1,
-h2,
-.logo {
+h2 {
   font-family: var(--display);
   line-height: 1.15;
   text-wrap: balance;
@@ -99,12 +98,26 @@ small {
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 1.2rem;
-  font-weight: 700;
+  gap: 0.6rem;
 }
-.logo-line {
-  fill: var(--paper);
+.logo img {
+  display: block;
+  width: auto;
+}
+.logo-symbol {
+  height: 44px;
+}
+.logo-name {
+  height: 24px;
+}
+.logo-dark .logo-symbol {
+  height: 38px;
+  padding: 4px 6px;
+  background: #fff;
+  border-radius: 9px;
+}
+.logo-dark .logo-name {
+  height: 21px;
 }
 .topbar {
   position: sticky;
@@ -112,9 +125,6 @@ small {
   z-index: 10;
   color: #fff;
   background: var(--ink);
-}
-.topbar .logo-line {
-  fill: var(--ink);
 }
 .topbar-inner {
   display: grid;
@@ -455,6 +465,144 @@ textarea {
   background: var(--marker);
   border-radius: 7px;
 }
+/* Barre flottante : hors de la grille, elle ne déplace pas les cartes. */
+.site-nav {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  transform: translateX(-50%);
+}
+.site-nav nav {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: var(--paper);
+  border-radius: 99px;
+  box-shadow: 0 6px 20px rgb(24 33 47 / 22%);
+}
+.site-nav nav button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  border-radius: 99px;
+  transition: background-color 0.15s;
+}
+.site-nav nav button:hover {
+  background: var(--page);
+}
+.site-nav nav button > span:last-child {
+  position: relative;
+}
+.site-nav-marker {
+  position: absolute;
+  inset: 0;
+  background: var(--marker);
+  border-radius: 99px;
+}
+.site-panel {
+  --width: min(420px, 100vw - 2rem);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: calc(50% - var(--width) / 2);
+  display: grid;
+  gap: 0.75rem;
+  width: var(--width);
+  padding: 1.4rem 1.5rem;
+  background: var(--paper);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(24 33 47 / 28%);
+  transform-origin: top center;
+}
+.site-panel ol {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.site-panel li::marker {
+  font-weight: 700;
+}
+.site-panel a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: var(--page);
+  border-radius: var(--radius);
+}
+.site-panel a:hover {
+  background: var(--marker-soft);
+}
+.site-panel .contact-whatsapp {
+  justify-content: center;
+  min-height: 48px;
+  color: #fff;
+  background: var(--ok);
+}
+.site-panel .contact-whatsapp:hover {
+  background: #11603a;
+}
+.contact-links,
+.site-panel form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.site-panel .contact-links a {
+  gap: 0.45rem;
+  padding-inline: 0.65rem;
+  font-size: 0.92rem;
+}
+.contact-links .contact-email,
+.site-panel form > :not(label:not(.contact-message)) {
+  grid-column: 1 / -1;
+}
+.site-panel form {
+  gap: 0.7rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.site-panel form label {
+  align-content: start;
+  font-size: 0.93rem;
+}
+.site-panel form input,
+.site-panel form textarea {
+  font-size: 1rem;
+}
+.contact-sent {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.85rem;
+  color: #0f5c37;
+  font-weight: 600;
+  background: #dcf1e5;
+  border-radius: var(--radius);
+}
+.site-panel svg {
+  flex: none;
+}
+@media (max-width: 420px) {
+  .contact-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Écran étroit ou peu haut : la place de la barre est réservée en haut. */
+@media (max-width: 1080px), (max-height: 765px) {
+  .auth {
+    padding-top: 80px;
+  }
+}
 .auth-switch {
   color: var(--ink-soft);
 }
@@ -617,6 +765,14 @@ textarea {
   color: var(--ink);
   background: var(--marker);
   border-color: var(--marker);
+}
+.alert .swal2-icon.swal2-error {
+  margin-top: 0.5rem;
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.alert .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+  background: var(--bad);
 }
 .alert .swal2-actions {
   gap: 0.5rem;
@@ -1827,6 +1983,11 @@ textarea {
   }
 }
 
+@media (max-width: 800px) {
+  .account-name {
+    display: none;
+  }
+}
 /* Sur téléphone, les onglets passent en bas de l'écran, à portée du pouce. */
 @media (max-width: 700px) {
   /* « Nouveau » est déjà dans les onglets du bas. */

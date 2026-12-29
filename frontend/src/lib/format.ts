@@ -18,7 +18,7 @@ export const STATUS_LABELS: Record<Status, string> = {
   failed: 'Échec',
 };
 
-export const isRunning = (doc: Doc) => doc.status === 'pending' || doc.status === 'processing';
+export const isRunning = (doc: Pick<Doc, 'status'>) => doc.status === 'pending' || doc.status === 'processing';
 
 export const extensionOf = (name: string) =>
   name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';
@@ -26,8 +26,13 @@ export const extensionOf = (name: string) =>
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} o`;
   if (bytes < 1024 ** 2) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / 1024 ** 2).toFixed(1).replace('.', ',')} Mo`;
+  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1).replace('.', ',')} Mo`;
+  return `${(bytes / 1024 ** 3).toFixed(1).replace('.', ',')} Go`;
 }
+
+/** « 1 document », « 1 204 documents ». */
+export const plural = (count: number, word: string) =>
+  `${count.toLocaleString('fr-FR')} ${word}${count > 1 ? 's' : ''}`;
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));

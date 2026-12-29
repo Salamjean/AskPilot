@@ -18,6 +18,19 @@ export interface Registration extends Profile {
   password: string;
 }
 
+export interface Contact {
+  email: string | null;
+  phone: string | null;
+  phone2: string | null;
+}
+
+export interface ContactMessage {
+  name: string;
+  /** Adresse e-mail ou téléphone. */
+  replyTo: string;
+  content: string;
+}
+
 export type Status = 'pending' | 'processing' | 'completed' | 'failed';
 
 export interface DocFile {
@@ -63,7 +76,7 @@ export const setSessionExpiredHandler = (handler: () => void) => {
   onSessionExpired = handler;
 };
 
-async function request<T>(method: string, path: string, body?: object): Promise<T> {
+export async function request<T>(method: string, path: string, body?: object): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
@@ -78,7 +91,7 @@ async function request<T>(method: string, path: string, body?: object): Promise<
   const data = await response.json().catch(() => null);
   if (response.ok) return data;
 
-  if (response.status === 401) onSessionExpired();
+  if (response.status === 401 && !path.startsWith('/admin')) onSessionExpired();
   throw new ApiError(errorMessage(response.status, data?.message), response.status);
 }
 
@@ -92,11 +105,15 @@ function errorMessage(status: number, message: string | string[] | undefined): s
 }
 
 export const api = {
+  contact: () => request<Contact>('GET', '/contact'),
+  sendContact: (body: ContactMessage) => request<void>('POST', '/contact', body),
   me: () => request<User>('GET', '/auth/me'),
   login: (body: { identifier: string; password: string }) =>
     request<User>('POST', '/auth/login', body),
   register: (body: Registration) => request<User>('POST', '/auth/register', body),
   updateProfile: (body: Profile) => request<User>('PATCH', '/auth/me', body),
+  changePassword: (body: { currentPassword: string; newPassword: string }) =>
+    request<User>('POST', '/auth/me/password', body),
   logout: () => request<void>('POST', '/auth/logout'),
   documents: () => request<Doc[]>('GET', '/documents'),
   document: (id: string) => request<Doc>('GET', `/documents/${id}`),
@@ -117,10 +134,10 @@ export const api = {
     }
     return request<Doc>('POST', `/documents/${id}/messages`, body);
   },
+  fileUrl: (id: string) => `/api/files/${id}`,
   fileContent: async (id: string) => {
     const response = await fetch(`/api/files/${id}`);
     if (!response.ok) throw new ApiError('Fichier indisponible.', response.status);
     return response.blob();
   },
-  fileUrl: (id: string) => `/api/files/${id}`,
 };

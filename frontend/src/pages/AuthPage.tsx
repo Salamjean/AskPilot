@@ -1,4 +1,3 @@
-import { Eye, EyeOff } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -7,8 +6,11 @@ import { Button } from '../components/Button';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { EmailField, IdentityFields } from '../components/IdentityFields';
 import { Logo } from '../components/Logo';
+import { PasswordField } from '../components/PasswordField';
+import { SiteNav } from '../components/SiteNav';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { showError } from '../lib/confirmDelete';
 import { toInternational } from '../lib/phone';
 
 type Mode = 'login' | 'register';
@@ -32,6 +34,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         <source media="(max-width: 760px)" srcSet="/connexion-mobile.webp" />
         <img src="/connexion.webp" alt="" fetchPriority="high" />
       </motion.picture>
+      <SiteNav />
       <motion.div
         className="auth-card"
         initial={{ opacity: 0, y: 20 }}
@@ -62,17 +65,18 @@ function AuthForm({ mode }: { mode: Mode }) {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const form = new FormData(element);
     const field = (name: string) => String(form.get(name) ?? '');
     const phone = registering ? toInternational(field('phone'), field('country')) : null;
     if (registering && !phone) {
       setError("Ce numéro n'est pas valide pour le pays choisi.");
-      event.currentTarget.querySelector<HTMLInputElement>('#phone')?.focus();
+      element.querySelector<HTMLInputElement>('#phone')?.focus();
       return;
     }
     if (registering && field('password') !== field('confirmation')) {
       setError('Les deux mots de passe ne sont pas identiques.');
-      event.currentTarget.querySelector<HTMLInputElement>('#confirmation')?.focus();
+      element.querySelector<HTMLInputElement>('#confirmation')?.focus();
       return;
     }
     setBusy(true);
@@ -90,8 +94,11 @@ function AuthForm({ mode }: { mode: Mode }) {
           : await api.login({ identifier: field(method), password: field('password') }),
       );
     } catch (cause) {
-      setError((cause as Error).message);
+      const { message } = cause as Error;
       setBusy(false);
+      if (registering) return setError(message);
+      await showError('Connexion impossible', message);
+      element.querySelector<HTMLInputElement>('[name="password"]')?.select();
     }
   };
 
@@ -122,10 +129,7 @@ function AuthForm({ mode }: { mode: Mode }) {
         <>
           <MethodToggle
             value={method}
-            onChange={(next) => {
-              setMethod(next);
-              setError(null);
-            }}
+            onChange={setMethod}
           />
           <motion.div
             key={method}
@@ -187,45 +191,5 @@ function PhoneField() {
         required
       />
     </label>
-  );
-}
-
-interface PasswordFieldProps {
-  name: string;
-  label: string;
-  autoComplete: string;
-  minLength?: number;
-  hint?: string;
-}
-
-function PasswordField({ name, label, autoComplete, minLength, hint }: PasswordFieldProps) {
-  const [visible, setVisible] = useState(false);
-  const hintId = hint && `${name}-hint`;
-  return (
-    <div className="password">
-      <label htmlFor={name}>{label}</label>
-      <div className="password-field">
-        <input
-          id={name}
-          name={name}
-          type={visible ? 'text' : 'password'}
-          autoComplete={autoComplete}
-          aria-describedby={hintId}
-          required
-          minLength={minLength}
-          maxLength={72}
-        />
-        <motion.button
-          type="button"
-          className="icon-button"
-          whileTap={{ scale: 0.8 }}
-          aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-          onClick={() => setVisible(!visible)}
-        >
-          {visible ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
-        </motion.button>
-      </div>
-      {hint && <small id={hintId}>{hint}</small>}
-    </div>
   );
 }

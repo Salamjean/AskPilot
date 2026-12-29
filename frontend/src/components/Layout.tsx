@@ -29,7 +29,7 @@ export function Layout() {
       <header className="topbar">
         <div className="topbar-inner">
           <Link to="/" className="topbar-logo" aria-label="AskPilot, accueil">
-            <Logo />
+            <Logo onDark />
           </Link>
           <nav className="tabs" aria-label="Navigation principale">
             {LINKS.map(({ to, label, Icon }) => (

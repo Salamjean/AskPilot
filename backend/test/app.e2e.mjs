@@ -212,6 +212,27 @@ test('profil : modification, doublons refusés, champs protégés', async () => 
   assert.equal((await update({}, ''))[0], 401);
 });
 
+test('mot de passe : changé par son propriétaire, autres sessions fermées', async () => {
+  const cookie = await signUp({ email: 'mdp@test.ci', phone: '+2250500000077' });
+  const login = (password) => post('/auth/login', { identifier: 'mdp@test.ci', password });
+  const other = (await login('motdepasse')).headers.get('set-cookie').split(';')[0];
+  const change = (currentPassword, newPassword, as = cookie) =>
+    post('/auth/me/password', { currentPassword, newPassword }, as);
+  assert.equal((await change('mauvais', 'nouveau-mdp')).status, 400);
+  assert.equal((await change('motdepasse', 'court')).status, 400);
+  assert.equal((await change('motdepasse', 'motdepasse')).status, 400);
+  assert.equal((await change('motdepasse', 'nouveau-mdp', '')).status, 401);
+
+  const changed = await change('motdepasse', 'nouveau-mdp');
+  assert.equal(changed.status, 200);
+  assert.ok(!('passwordHash' in (await changed.json())));
+  const me = async (as) => (await fetch(`${API}/auth/me`, { headers: { cookie: as } })).status;
+  assert.equal(await me(changed.headers.get('set-cookie').split(';')[0]), 200);
+  assert.equal(await me(other), 401);
+  assert.equal((await login('motdepasse')).status, 401);
+  assert.equal((await login('nouveau-mdp')).status, 200);
+});
+
 test('génération avec modèle : reprise après pause, relance du format manquant, téléchargement', async () => {
   remoteFiles = { file_a: 'Facture.docx', file_b: 'Facture.docx', file_c: 'Facture.pdf' };
   replies = [

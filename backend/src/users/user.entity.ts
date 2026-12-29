@@ -23,6 +23,20 @@ export class User {
   @Column({ length: 100, select: false })
   passwordHash: string;
 
+  @Column({ default: false })
+  isAdmin: boolean;
+
+  /** Compte suspendu par l'administrateur : plus de connexion possible. */
+  @Column({ default: false })
+  blocked: boolean;
+
+  /** Demandes par 24 h pour ce compte. Vide : la limite du site. */
+  @Column({ type: 'int', nullable: true })
+  dailyLimit: number | null;
+
+  @Column({ type: 'datetime', nullable: true })
+  lastLoginAt: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 }

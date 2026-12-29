@@ -14,9 +14,10 @@ import { JwtService } from '@nestjs/jwt';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import type { CookieOptions, Response } from 'express';
 import type { User } from '../users/user.entity.js';
-import { LoginDto, ProfileDto, RegisterDto } from './auth.dto.js';
+import { ChangePasswordDto, LoginDto, ProfileDto, RegisterDto } from './auth.dto.js';
 import { AuthGuard, SESSION_COOKIE, UserId } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { passwordMark, type SessionToken } from './session.js';
 
 const SESSION_DAYS = 7;
 const toPublic = ({ id, lastName, firstName, phone, email }: User) => ({
@@ -71,8 +72,21 @@ export class AuthController {
     return toPublic(user);
   }
 
+  /** Ferme les autres sessions du compte ; celle-ci reste ouverte. */
+  @Post('me/password')
+  @HttpCode(200)
+  @UseGuards(AuthGuard, ThrottlerGuard)
+  async changePassword(
+    @UserId() userId: string,
+    @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.openSession(await this.auth.changePassword(userId, dto), res);
+  }
+
   private async openSession(user: User, res: Response) {
-    const token = await this.jwt.signAsync({ sub: user.id }, { expiresIn: `${SESSION_DAYS}d` });
+    const session: SessionToken = { sub: user.id, mark: passwordMark(user.passwordHash) };
+    const token = await this.jwt.signAsync(session, { expiresIn: `${SESSION_DAYS}d` });
     res.cookie(SESSION_COOKIE, token, {
       ...this.cookieOptions(),
       maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,

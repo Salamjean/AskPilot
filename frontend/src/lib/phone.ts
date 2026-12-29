@@ -28,6 +28,9 @@ export function toInternational(number: string, country: string): string | null 
   return phone?.isPossible() ? phone.number : null;
 }
 
+/** Ouvre une discussion WhatsApp avec ce numéro international. */
+export const whatsappUrl = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`;
+
 /** Pays et numéro local d'un numéro enregistré, pour remplir le formulaire. */
 export function fromInternational(number: string | null) {
   const phone = number ? parsePhoneNumberFromString(number) : undefined;

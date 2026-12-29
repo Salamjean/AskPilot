@@ -21,6 +21,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { catchError, from, type Observable, switchMap, throwError } from 'rxjs';
 import { AuthGuard, UserId } from '../auth/auth.guard.js';
+import { SettingsService } from '../settings/settings.service.js';
 import { CreateDocumentDto } from './create-document.dto.js';
 import { SendMessageDto } from './send-message.dto.js';
 import { DocumentsService } from './documents.service.js';
@@ -47,7 +48,10 @@ class CleanupUploadsOnError implements NestInterceptor {
 @Controller()
 @UseGuards(AuthGuard)
 export class DocumentsController {
-  constructor(private readonly documents: DocumentsService) {}
+  constructor(
+    private readonly documents: DocumentsService,
+    private readonly settings: SettingsService,
+  ) {}
 
   @Post('documents')
   @UseGuards(ThrottlerGuard)
@@ -79,7 +83,8 @@ export class DocumentsController {
   @Post('documents/:id/retry')
   @HttpCode(200)
   @UseGuards(ThrottlerGuard)
-  retry(@UserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+  async retry(@UserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    await this.settings.checkDocumentsOpen();
     return this.documents.retry(userId, id);
   }
 

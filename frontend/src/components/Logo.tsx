@@ -1,13 +1,15 @@
-/** Prend la couleur du texte : encre sur fond clair, blanc dans la barre de navigation. */
-export function Logo() {
+/** Logo sur une ligne. `onDark` : symbole sur un carré blanc et « Ask » en blanc, pour les barres foncées. */
+export function Logo({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span className="logo">
-      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-        <path fill="currentColor" d="M6 2h14l7 7v21H6z" />
-        <path fill="var(--marker)" d="M20 2l7 7h-7zM11 15h11v4H11z" />
-        <path className="logo-line" d="M11 22h7v2h-7z" />
-      </svg>
-      AskPilot
+    <span className={onDark ? 'logo logo-dark' : 'logo'} role="img" aria-label="AskPilot">
+      <img className="logo-symbol" src="/logo-symbole.webp" alt="" width={270} height={176} />
+      <img
+        className="logo-name"
+        src={onDark ? '/logo-nom-clair.webp' : '/logo-nom.webp'}
+        alt=""
+        width={509}
+        height={96}
+      />
     </span>
   );
 }
