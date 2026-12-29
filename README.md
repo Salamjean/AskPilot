@@ -54,14 +54,14 @@ Il faut Node.js 22.12 ou plus et MySQL 8 ou plus.
 
 `AI_PROVIDER=claude` : Claude (payant, `ANTHROPIC_API_KEY`) fabrique lui-même les fichiers dans un bac à sable avec les Agent Skills.
 
-## Avant la mise en ligne
+## Mise en ligne
 
-- `DB_SYNCHRONIZE=false`, avec des migrations TypeORM à la place
-- `COOKIE_SECURE=true` et HTTPS
-- Un utilisateur MySQL dédié avec un mot de passe
-- Le frontend et `/api` servis sur le même domaine
-- Un plafond de dépense dans la console Anthropic
+En production, un seul programme sert le site et l'API : `npm run build`, puis `npm start`, à la racine.
 
-## Crédits
+1. Copier `backend/.env.production.example` vers `backend/.env` et remplir les champs vides.
+2. Site Node.js chez l'hébergeur : dossier d'exécution `./`, construction `npm run build`, lancement `npm start`, Node.js 22 ou 24.
+3. HTTPS est obligatoire : avec `COOKIE_SECURE=true`, la connexion ne marche pas en HTTP.
 
-Photo de la page de connexion : [Unsplash](https://images.unsplash.com/photo-1450101499163-c8848c66ca85), licence Unsplash (usage commercial gratuit).
+Pour mettre à jour : `git pull && npm run build`, puis redémarrer. Ne lancer qu'une seule instance. À sauvegarder : la base et `backend/uploads`.
+
+Après un changement d'entité, ajouter une migration dans `backend/src/migrations` et la déclarer dans `app.module.ts`.

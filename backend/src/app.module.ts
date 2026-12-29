@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
+import { Initial1798560000000 } from './migrations/1798560000000-initial.js';
 
 @Module({
   imports: [
@@ -28,6 +29,9 @@ import { DocumentsModule } from './documents/documents.module.js';
         charset: 'utf8mb4',
         autoLoadEntities: true,
         synchronize: config.get('DB_SYNCHRONIZE') === 'true',
+        // Sans synchronisation automatique, les migrations manquantes s'appliquent au démarrage.
+        migrations: [Initial1798560000000],
+        migrationsRun: config.get('DB_SYNCHRONIZE') !== 'true',
       }),
     }),
     ThrottlerModule.forRootAsync({
